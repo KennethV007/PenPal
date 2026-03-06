@@ -1,0 +1,72 @@
+# Implementation Sessions
+
+## Phase 1 — PenPal Greenfield MVP Foundation
+- Objective: Stand up a full Next.js SaaS baseline with editor + AI + billing scaffolding and planning docs.
+- Files/routes touched:
+  - App pages under `src/app/*`
+  - API routes under `src/app/api/*`
+  - Shared logic under `src/lib/*`
+  - UI components under `src/components/*`
+  - Prisma schema at `prisma/schema.prisma`
+  - Planning/architecture docs in root + `plans/`
+- Schema/migration notes:
+  - Added initial Prisma schema models for documents, chat, suggestions, billing, entitlements, waitlist.
+  - Migration generation/deploy left to environment with configured `DATABASE_URL`.
+- Validation commands:
+  - `npm run lint`
+  - `npm run typecheck`
+  - `npm run build`
+- Acceptance mapping:
+  - Marketing site with pricing/theme: implemented.
+  - Writing editor + AI side chat: implemented.
+  - Tab-complete + suggestion approval workflow: implemented in MVP form.
+  - Stripe setup + dev free path via admin allowlist: implemented.
+
+## Phase 2 — Docs-Style Formatting and Document Persistence
+- Objective: Upgrade the editor from minimal rich text to a Docs-like formatting experience and persist formatted content end-to-end.
+- Files/routes touched:
+  - `src/components/editor-workspace.tsx`
+  - `src/components/editor/editor-toolbar.tsx`
+  - `src/lib/editor/extensions/*`
+  - `src/app/api/documents/route.ts`
+  - `src/app/api/documents/[id]/route.ts`
+  - `src/lib/documents.ts`
+  - `src/lib/store.ts`
+  - `src/lib/types.ts`
+  - `src/app/globals.css`
+  - `package.json` (TipTap extension dependencies)
+- Schema/migration notes:
+  - Reused existing Prisma `Document` model; no schema changes required.
+  - Added DB-backed document CRUD with in-memory fallback when DB is unavailable.
+- Validation commands:
+  - `npm run lint`
+  - `npm run typecheck`
+  - `npm run build`
+- Acceptance mapping:
+  - Docs-like toolbar with fonts/sizes/alignment/line spacing/indent/list/link/undo-redo: implemented.
+  - Tab completion remains on Tab and does not conflict with indentation: implemented.
+  - TipTap JSON canonical save/load with autosave: implemented.
+  - AI flows continue against active document content: validated via build/type checks.
+
+## Phase 3 — Google Docs Mode (Second Tab)
+- Objective: Add a second workspace mode that connects to Google Docs, opens docs in Google, and powers PenPal AI from synced snapshots.
+- Files/routes touched:
+  - `src/app/google-docs/page.tsx`
+  - `src/components/google-docs-workspace.tsx`
+  - `src/app/api/google-docs/snapshot/route.ts`
+  - `src/lib/google-docs.ts`
+  - `src/app/layout.tsx`
+  - `src/app/globals.css`
+  - `.env.example`
+- Schema/migration notes:
+  - No Prisma schema changes required for MVP Google mode.
+  - Google document snapshots are handled per-session without DB migration changes.
+- Validation commands:
+  - `npm run lint`
+  - `npm run typecheck`
+  - `npm run build`
+- Acceptance mapping:
+  - Second nav tab for Google Docs mode: implemented.
+  - Google connect + picker + open-doc flow: implemented.
+  - Manual snapshot sync from Google Docs API: implemented.
+  - AI chat/suggestions operate on latest synced Google snapshot: implemented.

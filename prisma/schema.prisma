@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String          @id @default(cuid())
+  email         String          @unique
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  documents     Document[]
+  threads       ChatThread[]
+  subscriptions Subscription[]
+  entitlements  Entitlement[]
+}
+
+model Document {
+  id         String            @id @default(cuid())
+  ownerId    String
+  title      String
+  contentJson Json
+  plainText  String
+  version    Int               @default(1)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  owner      User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  threads    ChatThread[]
+  versions   DocumentVersion[]
+  suggestions SuggestionGroup[]
+
+  @@index([ownerId])
+}
+
+model DocumentVersion {
+  id         String   @id @default(cuid())
+  documentId String
+  contentJson Json
+  source     String
+  createdAt  DateTime @default(now())
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+}
+
+model ChatThread {
+  id         String       @id @default(cuid())
+  documentId String
+  ownerId    String
+  createdAt  DateTime     @default(now())
+  document   Document      @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  owner      User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  messages   ChatMessage[]
+
+  @@index([documentId])
+  @@index([ownerId])
+}
+
+model ChatMessage {
+  id         String     @id @default(cuid())
+  threadId   String
+  role       String
+  content    String
+  model      String?
+  tokenUsage Int?
+  createdAt  DateTime   @default(now())
+  thread     ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId])
+}
+
+model SuggestionGroup {
+  id                 String         @id @default(cuid())
+  documentId         String
+  createdByMessageId String?
+  status             String         @default("pending")
+  summary            String
+  createdAt          DateTime       @default(now())
+  document           Document       @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  operations         SuggestionOp[]
+
+  @@index([documentId])
+}
+
+model SuggestionOp {
+  id       String          @id @default(cuid())
+  groupId  String
+  kind     String
+  fromPos  Int?
+  toPos    Int?
+  oldText  String
+  newText  String
+  group    SuggestionGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+}
+
+model Subscription {
+  id                String   @id @default(cuid())
+  userId            String
+  stripeCustomerId  String?
+  stripeSubId       String?  @unique
+  status            String
+  currentPeriodEnd  DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Entitlement {
+  id        String   @id @default(cuid())
+  userId    String
+  plan      String
+  source    String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AdminOverride {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  plan      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WaitlistLead {
+  id         String   @id @default(cuid())
+  email      String   @unique
+  intentPlan String?
+  createdAt  DateTime @default(now())
+}
